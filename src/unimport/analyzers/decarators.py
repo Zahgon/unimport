@@ -10,8 +10,7 @@ __all__ = ("generic_visit", "skip_import")
 def generic_visit(func: T.FunctionT) -> T.FunctionT:
     @functools.wraps(func)
     def wrapper(self, node, *args, **kwargs):
-        func(self, node, *args, **kwargs)
-        self.generic_visit(node)
+        pass
 
     return cast(T.FunctionT, wrapper)
 
@@ -21,9 +20,6 @@ def skip_import(func: T.FunctionT) -> T.FunctionT:
 
     @functools.wraps(func)
     def wrapper(self, node, *args, **kwargs):
-        source_segment = "\n".join(self.source.splitlines()[node.lineno - 1 : node.end_lineno])
-        skip_comment = bool(re.search(SKIP_IMPORT_COMMENTS_REGEX, source_segment, re.IGNORECASE))
-        if not any((skip_comment, self.any_import_error)):
-            func(self, node, *args, **kwargs)
+        pass
 
     return cast(T.FunctionT, wrapper)

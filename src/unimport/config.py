@@ -74,11 +74,7 @@ class Config:
     @classmethod
     @functools.cache
     def _get_init_fields(cls):
-        return [
-            key
-            for key, field in cls.__dataclass_fields__.items()
-            if field._field_type == dataclasses._FIELD and field.init
-        ]
+        pass
 
     def __post_init__(self):
         if self.sources is None:
@@ -109,29 +105,11 @@ class Config:
 
     @classmethod
     def is_use_color(cls, color: ColorSelect) -> bool:
-        if color not in list(ColorSelect):
-            raise ValueError(color)
-
-        return color == ColorSelect.ALWAYS or (
-            color == ColorSelect.AUTO and sys.stderr.isatty() and TERMINAL_SUPPORT_COLOR
-        )
+        pass
 
     @classmethod
     def build(cls, *, args: dict | None = None, config_context: dict | None = None) -> Config:
-        if args is None and config_context is None:
-            return cls()
-
-        args = args if args is not None else {}
-        config_context = config_context if config_context is not None else {}
-
-        context = {}
-        for field_name in cls._get_init_fields():
-            config_value = args.get(field_name, None)
-            if config_value is None or config_value == getattr(cls, field_name):
-                config_value = config_context.get(field_name, getattr(cls, field_name))
-            context[field_name] = config_value
-
-        return cls(**context)  # Only init attribute values
+        pass
 
 
 @dataclasses.dataclass
@@ -150,73 +128,11 @@ class ParseConfig:
         return getattr(self, f"parse_{self.config_file.suffix.strip('.')}")()
 
     def parse_cfg(self) -> dict:
-        parser = configparser.ConfigParser(allow_no_value=True)
-        parser.read(self.config_file)
-        if parser.has_section(self.config_section):
-
-            def get_config_as_list(name: str) -> list[str]:
-                return literal_eval(
-                    parser.get(
-                        self.config_section,
-                        name,
-                        fallback=getattr(Config, name),
-                    )
-                )
-
-            cfg_context: dict = {}
-            for key, value in parser[self.config_section].items():
-                if key not in CONFIG_ANNOTATIONS_MAPPING:
-                    raise UnknownConfigKeyException(key)
-
-                key_type = CONFIG_ANNOTATIONS_MAPPING[key]
-                if key_type == bool:
-                    cfg_context[key] = parser.getboolean(self.config_section, key)
-                elif key_type == str:
-                    cfg_context[key] = value  # type: ignore
-                elif key_type == list[Path]:
-                    cfg_context[key] = [Path(p) for p in get_config_as_list(key)]  # type: ignore
-
-                expected_key = CONFIG_LIKE_COMMANDS_MAPPING.get(key, None)
-                if expected_key is not None:
-                    cfg_context[expected_key] = cfg_context.pop(key)
-            return cfg_context
-        else:
-            return {}
+        pass
 
     def parse_toml(self) -> dict:
-        parsed_toml = toml.loads(self.config_file.read_text())
-        toml_context_from_conf: dict = dict(
-            functools.reduce(lambda x, y: x.get(y, {}), self.config_section.split("."), parsed_toml)  # type: ignore[attr-defined]
-        )
-        toml_context: dict = {}
-        if toml_context_from_conf:
-            for key, value in toml_context_from_conf.items():
-                key = CONFIG_LIKE_COMMANDS_MAPPING.get(key, key)
-
-                if key not in CONFIG_ANNOTATIONS_MAPPING:
-                    raise UnknownConfigKeyException(key)
-
-                toml_context[key] = value
-
-            sources = toml_context.get("sources", None)
-            if sources is not None:
-                toml_context["sources"] = [Path(path) for path in sources]
-        return toml_context
+        pass
 
     @classmethod
     def parse_args(cls, args: argparse.Namespace) -> Config:
-        config_context: dict | None = None
-
-        if args.config is not None:
-            config_context = cls(args.config).parse()
-        elif args.config is None and args.disable_auto_discovery_config is False:
-            for path in CONFIG_FILES.keys():
-                with contextlib.suppress(FileNotFoundError):
-                    config_context = cls(Path(path)).parse()
-                    if config_context:
-                        break
-
-        if not config_context:
-            config_context = None
-
-        return Config.build(args=vars(args), config_context=config_context)
+        pass

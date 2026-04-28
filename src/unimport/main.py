@@ -41,13 +41,7 @@ class Main:
         self.config = self.argv_to_config()
 
     def argv_to_config(self) -> Config:
-        import sys
-
-        from unimport.config import ParseConfig
-
-        return ParseConfig.parse_args(
-            commands.generate_parser().parse_args(self.argv if self.argv is not None else sys.argv[1:])
-        )
+        pass
 
     @contextlib.contextmanager
     def analysis(self, source: str, path: Path) -> typing.Iterator:

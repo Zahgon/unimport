@@ -27,7 +27,7 @@ class Import:
 
     @property
     def scope(self):
-        return Scope.get_scope_by_current_node(self)
+        pass
 
     def is_used(self) -> bool:
         for name in self.scope.names:
@@ -70,7 +70,7 @@ class Import:
 
     @property
     def is_duplicate(self) -> bool:
-        return [_import.name for _import in self.imports if not _import.is_type_checking].count(self.name) > 1
+        pass
 
     @classmethod
     def get_unused_imports(cls, *, include_star_import: bool = False) -> typing.Iterator[Import | ImportFrom]:
@@ -138,7 +138,7 @@ class Name:
 
     @property
     def is_attribute(self):
-        return "." in self.name
+        pass
 
     def _is_deferred_usage(self, imp: Import | ImportFrom) -> bool:
         imp_scope = imp.scope
@@ -188,7 +188,7 @@ class Name:
 
     @property
     def scope(self):
-        return Scope.get_scope_by_current_node(self)
+        pass
 
     @classmethod
     def register(
@@ -240,9 +240,7 @@ class Scope:
 
     @classmethod
     def add_current_scope(cls, node: ast.AST) -> None:
-        parent = cls.get_current_scope()
-        scope = Scope(node, parent)
-        cls.current_scope.append(scope)
+        pass
 
     @classmethod
     def remove_current_scope(cls):
@@ -272,22 +270,15 @@ class Scope:
 
     @classmethod
     def get_scope_by_current_node(cls, current_node: Import | ImportFrom | Name) -> Scope | None:
-        for scope in cls.scopes:
-            if current_node in scope.current_nodes:
-                return scope
-
-        return None
+        pass
 
     @property
     def names(self) -> typing.Iterator[Name]:
-        yield from filter(lambda node: isinstance(node, Name), self.current_nodes)  # type: ignore
-
-        for child_scope in self.child_scopes:
-            yield from child_scope.names
+        pass
 
     @property
     def imports(self) -> typing.Iterator[Import]:
-        yield from filter(lambda node: isinstance(node, Import), self.current_nodes)  # type: ignore
+        pass
 
     @classmethod
     def get_previous_scope(cls, scope: Scope) -> Scope:

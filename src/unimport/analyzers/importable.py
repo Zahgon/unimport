@@ -26,30 +26,11 @@ class ImportableNameAnalyzer(ast.NodeVisitor):
 
     @generic_visit
     def visit_Assign(self, node: ast.Assign) -> None:
-        if getattr(node.targets[0], "id", None) == "__all__" and isinstance(node.value, (ast.List, ast.Tuple, ast.Set)):
-            for item in node.value.elts:
-                if isinstance(item, ast.Constant) and isinstance(item.value, str):
-                    self.importable_nodes.append(item)
+        pass
 
     @generic_visit
     def visit_Expr(self, node: ast.Expr) -> None:
-        if (
-            isinstance(node.value, ast.Call)
-            and isinstance(node.value.func, ast.Attribute)
-            and isinstance(node.value.func.value, ast.Name)
-            and node.value.func.value.id == "__all__"
-        ):
-            if node.value.func.attr == "append":
-                for arg in node.value.args:
-                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                        self.importable_nodes.append(arg)
-
-            elif node.value.func.attr == "extend":
-                for arg in node.value.args:
-                    if isinstance(arg, ast.List):
-                        for item in arg.elts:
-                            if isinstance(item, ast.Constant) and isinstance(item.value, str):
-                                self.importable_nodes.append(item)
+        pass
 
 
 class SuggestionNameAnalyzer(ast.NodeVisitor):
@@ -63,27 +44,21 @@ class SuggestionNameAnalyzer(ast.NodeVisitor):
 
     @generic_visit
     def visit_def(self, node: T.CFNT) -> None:
-        if not first_parent_match(node, C.DEF_TUPLE):
-            self.suggestions_nodes.append(node)
+        pass
 
     visit_ClassDef = visit_FunctionDef = visit_AsyncFunctionDef = visit_def
 
     @generic_visit
     def visit_Import(self, node: ast.Import) -> None:
-        for alias in node.names:
-            self.suggestions_nodes.append(alias)
+        pass
 
     @generic_visit
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        if not node.names[0].name == "*":
-            for alias in node.names:
-                self.suggestions_nodes.append(alias)
+        pass
 
     @generic_visit
     def visit_Assign(self, node: ast.Assign) -> None:
-        for target in node.targets:  # we only get assigned names
-            if isinstance(target, (ast.Name, ast.Attribute)):
-                self.suggestions_nodes.append(target)
+        pass
 
 
 class ImportableNameWithScopeAnalyzer(ImportableNameAnalyzer):
@@ -94,10 +69,6 @@ class ImportableNameWithScopeAnalyzer(ImportableNameAnalyzer):
             Name.register(lineno=node.lineno, name=node.value, node=node, is_all=True)
 
     def visit_def(self, node: T.CFNT) -> None:
-        Scope.add_current_scope(node)
-
-        self.generic_visit(node)
-
-        Scope.remove_current_scope()
+        pass
 
     visit_ClassDef = visit_FunctionDef = visit_AsyncFunctionDef = visit_def

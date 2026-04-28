@@ -29,49 +29,23 @@ __all__ = (
 
 @lru_cache(maxsize=128)
 def get_module_dir(package: str) -> list[str] | None:
-    try:
-        module = importlib.import_module(package)
-        return dir(module)
-    except (ImportError, AttributeError, TypeError, ValueError):
-        return None
+    pass
 
 
 @lru_cache(maxsize=128)
 def get_source(package: str) -> str | None:
-    spec = get_spec(package)
-    if spec is not None:
-        assert isinstance(spec.loader, importlib.machinery.SourceFileLoader)
-        assert isinstance(spec.loader.path, str)
-        if spec.loader.path.endswith(".py"):
-            return spec.loader.get_data(spec.loader.path).decode("utf-8")
-
-    return None
+    pass
 
 
 @lru_cache(maxsize=128)
 def get_spec(package: str) -> importlib.machinery.ModuleSpec | None:
-    try:
-        return importlib.util.find_spec(package)
-    except (ImportError, AttributeError, TypeError, ValueError):
-        return None
+    pass
 
 
 @lru_cache(maxsize=128)
 def is_std(package: str) -> bool:
     """Returns True if package module came with from Python."""
-    if package in C.BUILTIN_MODULE_NAMES:
-        return True
-    spec = get_spec(package)
-    if spec and isinstance(spec.origin, str):
-        return any(
-            (
-                spec.origin.startswith(C.STDLIB_PATH),
-                spec.origin in ("built-in", "frozen"),
-                spec.origin.endswith(".so"),
-            )
-        )
-
-    return False
+    pass
 
 
 @lru_cache(maxsize=12)
@@ -94,19 +68,7 @@ def action_to_bool(action: str) -> bool:
 def get_exclude_list_from_gitignore(path=Path(".gitignore")) -> list[GitWildMatchPattern]:
     """Converts .gitignore patterns to regex and return this excludes regex
     list."""
-
-    if not path.is_file():
-        return []
-
-    gitignore_patterns: list[GitWildMatchPattern] = []
-    source, _, _ = read(path)
-    for line in source.splitlines():
-        regex, include = GitWildMatchPattern.pattern_to_regex(line)
-        if regex:
-            pattern = GitWildMatchPattern(re.compile(regex), include)
-            gitignore_patterns.append(pattern)
-
-    return gitignore_patterns
+    pass
 
 
 def read(path: Path) -> tuple[str, str, str | None]:

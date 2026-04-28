@@ -44,133 +44,37 @@ class ImportAnalyzer(ast.NodeVisitor):
         self.visit(tree)
 
     def visit_def(self, node):
-        Scope.add_current_scope(node)
-
-        self.generic_visit(node)
-
-        Scope.remove_current_scope()
+        pass
 
     visit_ClassDef = visit_FunctionDef = visit_AsyncFunctionDef = visit_def
 
     @generic_visit
     @skip_import
     def visit_Import(self, node: ast.Import) -> None:
-        for column, alias in enumerate(node.names):
-            name = alias.asname or alias.name
-            if name in self.IGNORE_IMPORT_NAMES or (name in self.if_names and name in self.orelse_names):
-                continue
-
-            Import.register(
-                lineno=node.lineno,
-                column=column + 1,
-                name=name,
-                package=alias.name,
-                node=node,
-                is_type_checking=self._in_type_checking,
-            )
+        pass
 
     @generic_visit
     @skip_import
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        is_star = node.names[0].name == "*"
-
-        for column, alias in enumerate(node.names):
-            package = node.module if not node.level else "." * node.level + str(node.module) or ""
-            if (package in self.IGNORE_MODULES_IMPORTS) or (is_star and not self.include_star_import):
-                return
-
-            name = package if is_star else (alias.asname or alias.name)
-            if name in self.IGNORE_IMPORT_NAMES or (name in self.if_names and name in self.orelse_names):
-                continue
-
-            ImportFrom.register(
-                lineno=node.lineno,
-                column=column + 1,
-                name=name,
-                package=package,
-                star=is_star,
-                suggestions=self.get_suggestions(package) if is_star else [],
-                node=node,
-                is_type_checking=self._in_type_checking,
-            )
+        pass
 
     @staticmethod
     def _is_type_checking_block(if_node: ast.If) -> bool:
-        test = if_node.test
-        if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
-            return True
-        if isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING":
-            return True
-        return False
+        pass
 
     @staticmethod
     def _collect_import_names(nodes: list[ast.stmt], *, recursive: bool = True) -> set[str]:
-        names: set[str] = set()
-        for node in nodes:
-            if isinstance(node, (ast.Import, ast.ImportFrom)):
-                for alias in node.names:
-                    names.add(alias.asname or alias.name)
-            elif recursive and isinstance(node, ast.If):
-                names |= ImportAnalyzer._collect_import_names(node.body)
-                names |= ImportAnalyzer._collect_import_names(node.orelse)
-        return names
+        pass
 
     def visit_If(self, if_node: ast.If) -> None:
-        if self._is_type_checking_block(if_node):
-            self._in_type_checking = True
-            for node in if_node.body:
-                self.visit(node)
-            self._in_type_checking = False
-            for node in if_node.orelse:
-                self.visit(node)
-            return
-
-        self.if_names = self._collect_import_names(if_node.body)
-
-        self.orelse_names = self._collect_import_names(if_node.orelse, recursive=False)
-
-        self.generic_visit(if_node)
-
-        self.if_names = set()
-        self.orelse_names = set()
+        pass
 
     def visit_Try(self, node: ast.Try) -> None:
-        self.any_import_error = True
-
-        self.generic_visit(node)
-
-        self.any_import_error = False
+        pass
 
     @classmethod
     def iget_importable_name(cls, package: str) -> typing.Iterator[str]:
-        if utils.is_std(package):
-            yield from utils.get_module_dir(package)
-
-        elif source := utils.get_source(package):
-            try:
-                tree = ast.parse(source)
-            except SyntaxError:
-                pass
-            else:
-                importable_name_analyzer = ImportableNameAnalyzer()
-                importable_name_analyzer.traverse(tree)
-                if importable_name_analyzer.importable_nodes:
-                    for node in importable_name_analyzer.importable_nodes:
-                        if isinstance(node.value, str):
-                            yield node.value
-                else:
-                    suggestion_name_analyzer = SuggestionNameAnalyzer()
-                    set_tree_parents(tree)
-                    suggestion_name_analyzer.traverse(tree)
-                    for node in suggestion_name_analyzer.suggestions_nodes:  # type: ignore[assignment]
-                        if isinstance(node, ast.Name):
-                            yield node.id
-                        elif isinstance(node, ast.alias):
-                            yield node.asname or node.name
-                        elif isinstance(node, C.DEF_TUPLE):
-                            yield node.name
+        pass
 
     def get_suggestions(self, package: str) -> list[str]:
-        names = set(map(lambda name: name.name.split(".")[0], Name.names))
-        from_names = self.iget_importable_name(package)
-        return sorted(set(from_names) & (names - self.defined_names))
+        pass
